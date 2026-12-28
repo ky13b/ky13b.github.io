@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {SHAPES,bounds,bodyAngle,PLATE} from './stack-physics.js';
+import {ROTATION_STEP} from './stack-queue.js';
 const TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const colors=new Map();
 function mat(c){if(!colors.has(c))colors.set(c,new T.MeshPhysicalMaterial({color:c,roughness:.24,metalness:.14,clearcoat:.65,clearcoatRoughness:.18,emissive:c,emissiveIntensity:.11}));return colors.get(c)}
@@ -36,17 +37,17 @@ function drawShape2(ctx,shape,color,x,y,a,s){
  ctx.restore()
 }
 export function makeStackView(canvas,onMove,onRotate,onDrop){
- let r,ctx,model,observer,viewWidth=10,viewHeight=8,center=3.4,scale=1,current=null,oldCount=-1,drag=null,wasMulti=false,twist=0,disposed=false,af=0;const fingers=new Map();
+ let r,ctx,model,observer,viewWidth=10,viewHeight=8,center=3.4,scale=1,current=null,oldCount=-1,drag=null,wasMulti=false,twist=0,twistCarry=0,lastWheel=-Infinity,disposed=false,af=0;const fingers=new Map();
  let camera=new T.OrthographicCamera(-5,5,4,-4,.1,100);
  function setupFallback(){r?.dispose();r=null;const c=document.createElement('canvas');c.id=canvas.id;c.setAttribute('aria-label','Stacking tower');canvas.replaceWith(c);canvas=c;ctx=c.getContext('2d');canvas.dataset.renderer='canvas2d';bind();observer?.observe(canvas);resize()}
  try{r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));r.setClearColor(0,0);r.outputColorSpace=T.SRGBColorSpace;canvas.dataset.renderer='webgl';model=sceneModel()}catch{r=null}
  function resize(){let w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);if(r)r.setSize(w,h,false);else if(ctx){let d=Math.min(devicePixelRatio||1,1.5);canvas.width=w*d;canvas.height=h*d}}
  function fromX(x){const rect=canvas.getBoundingClientRect();return clamp(((x-rect.left)/Math.max(1,rect.width)-.5)*viewWidth,-4.8,4.8)}
  function bind(){
-  canvas.addEventListener('pointerdown',e=>{if(!current||current.busy||current.done)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);if(fingers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};wasMulti=false;onMove(fromX(e.clientX))}else if(fingers.size===2){wasMulti=true;const [a,b]=[...fingers.values()];twist=Math.atan2(b.y-a.y,b.x-a.x)}});
-  canvas.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size>=2){const [a,b]=[...fingers.values()],angle=Math.atan2(b.y-a.y,b.x-a.x);let delta=angle-twist;delta=Math.atan2(Math.sin(delta),Math.cos(delta));onRotate(-delta);twist=angle}else if(drag&&!wasMulti){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;onMove(fromX(e.clientX))}});
-  const end=(e,cancel=false)=>{fingers.delete(e.pointerId);if(fingers.size===0){if(!cancel&&!wasMulti&&drag?.moved)onDrop();drag=null;wasMulti=false}};canvas.addEventListener('pointerup',e=>end(e));canvas.addEventListener('pointercancel',e=>end(e,true));
-  canvas.addEventListener('wheel',e=>{if(!current||current.busy||current.done)return;e.preventDefault();onRotate(Math.sign(e.deltaY)*Math.PI/12)},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{if(!current||current.busy||current.done)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);if(fingers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};wasMulti=false;onMove(fromX(e.clientX))}else if(fingers.size===2){wasMulti=true;twistCarry=0;const [a,b]=[...fingers.values()];twist=Math.atan2(b.y-a.y,b.x-a.x)}});
+  canvas.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size>=2){const [a,b]=[...fingers.values()],angle=Math.atan2(b.y-a.y,b.x-a.x);let delta=angle-twist;delta=Math.atan2(Math.sin(delta),Math.cos(delta));twistCarry-=delta;while(Math.abs(twistCarry)>=ROTATION_STEP-1e-9){const step=Math.sign(twistCarry)*ROTATION_STEP;onRotate(step);twistCarry-=step}twist=angle}else if(drag&&!wasMulti){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;onMove(fromX(e.clientX))}});
+  const end=(e,cancel=false)=>{fingers.delete(e.pointerId);if(fingers.size===0){if(!cancel&&!wasMulti&&drag?.moved)onDrop();drag=null;wasMulti=false;twistCarry=0}};canvas.addEventListener('pointerup',e=>end(e));canvas.addEventListener('pointercancel',e=>end(e,true));
+  canvas.addEventListener('wheel',e=>{if(!current||current.busy||current.done)return;e.preventDefault();const now=performance.now();if(!e.deltaY||now-lastWheel<95)return;lastWheel=now;onRotate(Math.sign(e.deltaY)*ROTATION_STEP)},{passive:false});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(r)setupFallback()},{once:true});
  }
  observer=new ResizeObserver(resize);if(!r)setupFallback();else bind();observer.observe(canvas);resize();

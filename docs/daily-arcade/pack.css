@@ -1,0 +1,18 @@
+.pack-shell .game-heading h1{font-size:clamp(2.15rem,5vw,4.65rem)}
+.pack-stage{isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#234662 0%,#0a1832 48%,#060c1b 100%);touch-action:none;cursor:grab;min-height:300px}
+.pack-stage:active{cursor:grabbing}
+.pack-stage::before{content:"";position:absolute;inset:0;opacity:.25;pointer-events:none;background-image:linear-gradient(#4a7da74a 1px,transparent 1px),linear-gradient(90deg,#4a7da74a 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at center,#000,transparent 88%)}
+.pack-stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.cargo-caption{position:absolute;z-index:2;pointer-events:none;top:10px;left:14px;right:12px;display:flex;flex-direction:column;gap:3px;text-shadow:0 2px 5px #000}
+.cargo-caption strong{font-size:clamp(1.05rem,2vw,1.45rem);color:#c9fcff;letter-spacing:.04em;text-transform:uppercase}
+.cargo-caption span{font-size:.92rem;color:#abc0d0}
+.cargo-count{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:7px;min-height:34px}
+.cargo-count[hidden]{display:none}
+.cargo-count b{font-size:clamp(1.25rem,2.5vw,1.65rem);color:#adfa46;background:#112423;border:1px solid #adfa46;padding:.15rem .65rem;border-radius:.5rem;font-variant-numeric:tabular-nums;box-shadow:0 0 20px #80ff5e40}
+.cargo-count span{font-size:.94rem;padding:.45rem .75rem;border-radius:.35rem;background:#081021;color:#defdce;font-weight:700}
+.cargo-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.cargo-controls .small-button{min-height:43px;white-space:nowrap;font-size:.94rem}
+.pack-shell .arena-bottom{flex-wrap:wrap}
+.pack-shell .arena-bottom>span{min-width:8rem;font-size:.9rem}
+.pack-stage .cargo-active{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:none;border:2px solid #b5ff47;border-radius:5px;color:#e7ffc0;font-size:clamp(.72rem,1.4vw,1.0rem);font-weight:800;box-shadow:0 0 14px #a1fa4d99,inset 0 0 12px #a1fa4d55;padding:2px;line-height:1;background:#b5ff4710;text-shadow:0 1px 3px #000}
+@media(max-width:600px){.pack-stage{height:clamp(310px,45dvh,420px)}.cargo-caption span{font-size:.80rem}.cargo-controls{justify-content:center;flex:1 1 100%}.pack-shell .arena-bottom>span{flex-basis:100%;text-align:center}.cargo-count{gap:5px}.cargo-count span{font-size:.86rem}}

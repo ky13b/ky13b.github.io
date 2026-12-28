@@ -1,0 +1,6 @@
+#drop-overlay{pointer-events:none;gap:7px;background:radial-gradient(ellipse at center,#080e2097,transparent 69%)}
+.countdown-number{display:grid;place-items:center;min-width:clamp(108px,14vw,165px);aspect-ratio:1;border:2px solid #d8ff72;border-radius:50%;font-weight:900;font-size:clamp(4.2rem,10vw,7.25rem);line-height:1;color:#eaffb0;text-shadow:0 0 19px #b7ff3fbb,0 3px 7px #000;background:radial-gradient(circle,#182d43d9,#0b1529ee);box-shadow:0 0 40px #c9ff4d40,inset 0 0 25px #a1e43829;font-variant-numeric:tabular-nums}
+#drop-overlay p{margin:0;letter-spacing:.07em;text-transform:uppercase;font-weight:800;font-size:clamp(.88rem,2vw,1.15rem)}
+.countdown-pop{animation:count-pop .28s cubic-bezier(.18,.8,.25,1.1)}
+@keyframes count-pop{0%{transform:scale(.82);opacity:.75}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.countdown-pop{animation:none}}

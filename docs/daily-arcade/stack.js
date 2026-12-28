@@ -1,17 +1,19 @@
 import {dateKey,freshSeed,readStore,saveStore} from './core.js?v=3';
 import {Tower,SHAPES,bounds,pieceFor,stackSeed} from './stack-physics.js';
 import {makeStackView} from './stack-view.js';
+import {StackQueue,validQueue,ROTATION_STEP,snapAngle,normalizeAngle} from './stack-queue.js';
 const $=id=>document.getElementById(id),date=dateKey(),dailyKey='da_stack_daily_'+date,officialSeed=stackSeed(date),grid=document.querySelector('.stack-grid');
-let mode=new URLSearchParams(location.search).get('mode')==='unlimited'?'unlimited':'daily',seed=0,index=0,lives=3,best=0,tower=new Tower(),current=null,x=0,angle=0,busy=false,done=false,practice=false,resetView=true,checkpoint=[],pending=null,bannerUntil=0,prev=0,acc=0,af=0;
+let mode=new URLSearchParams(location.search).get('mode')==='unlimited'?'unlimited':'daily',seed=0,index=0,lives=3,best=0,tower=new Tower(),queue=new StackQueue(),current=null,x=0,angle=0,busy=false,done=false,practice=false,resetView=true,checkpoint=[],pending=null,bannerUntil=0,prev=0,acc=0,af=0;
 const view=makeStackView($('tower'),moveTo,rotateBy,drop);
 $('renderer-note').hidden=!view.fallback;
-const controlled=['move-left','move-right','turn-left','turn-right','quarter','center-piece','drop'];
+const controlled=['move-left','move-right','turn-left','turn-right','center-piece','drop'];
 function valid(data){
  if(!data||data.seed!==officialSeed||!Number.isInteger(data.index)||data.index<0||data.index>20||!Number.isInteger(data.lives)||data.lives<0||data.lives>3||!Number.isFinite(data.best)||data.best<0||!Array.isArray(data.snapshot)||data.snapshot.length>20)return false;
+ if(data.queue!==undefined&&!validQueue(data.queue,data.index))return false;
  return data.snapshot.every(p=>Number.isInteger(p.shapeId)&&SHAPES[p.shapeId]&&Number.isInteger(p.color)&&[p.x,p.y,p.angle].every(Number.isFinite)&&Math.abs(p.x)<10&&p.y>=0&&p.y<100);
 }
 function persist(){
- if(mode==='daily'&&!practice)saveStore(dailyKey,{seed,index,lives,best,snapshot:tower.snapshot()});
+ if(mode==='daily'&&!practice)saveStore(dailyKey,{seed,index,lives,best,snapshot:tower.snapshot(),queue:queue.snapshot(),heldX:x,heldAngle:snapAngle(angle)});
  if(mode==='unlimited')saveStore('da_stack_unlimited_best',Math.max(best,Number(readStore('da_stack_unlimited_best',0))||0));
 }
 function shapeIcon(piece,target){
@@ -22,32 +24,34 @@ function shapeIcon(piece,target){
  if(shape.rects)for(const [x,y,w,h] of shape.rects){const el=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x:x+.014,y:y+.014,width:w-.028,height:h-.028,rx:.04}))el.setAttribute(k,String(v));attr(el)}else{const el=document.createElementNS(ns,'polygon');el.setAttribute('points',shape.poly.map(p=>p.join(',')).join(' '));attr(el)}
  target.append(svg);
 }
-function setEnabled(){for(const id of controlled)$(id).disabled=busy||done;$('restart').disabled=busy}
-function updateAngle(){$('angle-number').textContent=((Math.round(angle*180/Math.PI)%360+360)%360)+'°'}
+function setEnabled(){for(const id of controlled)$(id).disabled=busy||done;$('restart').disabled=busy;$('bank-piece').disabled=busy||done||queue.used;updateBank()}
+function updateAngle(){$('angle-number').textContent=Math.round(snapAngle(angle)*180/Math.PI)+'°'}
+function updateBank(){const banked=queue.bankId===null?null:pieceFor(seed,queue.bankId);$('bank-name').textContent=banked?SHAPES[banked.shapeId].name:'Empty';shapeIcon(banked,$('bank-preview'));$('bank-piece').textContent=queue.used?'BANK USED THIS TURN':banked?'⇄ Swap banked piece':'⇩ Bank current piece';$('bank-state').textContent=queue.used?'Available after next drop':banked?'One swap per turn':'Save this piece for later';$('bank-piece').setAttribute('aria-label',queue.used?'Bank already used this turn':banked?'Swap current and banked piece':'Bank current piece')}
 function updateHud(){
  $('best-height').textContent=String(best);$('current-height').textContent=Math.round(tower.height*10)+' cm';$('piece-number').textContent=mode==='daily'?Math.min(index+1,20)+' / 20':String(index+1)+' / ∞';
  const life=$('lives');life.replaceChildren();for(let n=0;n<3;n++){const v=document.createElement('span');v.className=n<lives?'':'lost';v.textContent='●';life.append(v)}life.setAttribute('aria-label',lives+' falls left');$('mode-name').textContent=mode==='daily'?(practice?'PRACTICE':'DAILY'):'UNLIMITED';
 }
 function showBanner(text,bad=false){const b=$('stack-banner');b.classList.toggle('bad',bad);b.textContent=text;b.hidden=false;bannerUntil=performance.now()+1250}
-function preparePiece(){
+function preparePiece(restore=false){
  if(lives===0||(mode==='daily'&&index>=20)){finish();return}
- current=pieceFor(seed,index);x=0;angle=0;busy=false;done=false;
+ current=pieceFor(seed,queue.currentId);if(!restore){x=0;angle=0}angle=snapAngle(angle);busy=false;done=false;
  $('shape-name').textContent=SHAPES[current.shapeId].name;shapeIcon(current,$('held-preview'));
- const upcoming=mode==='daily'&&index>=19?null:pieceFor(seed,index+1);
+ const upcoming=mode==='daily'&&index>=19&&(queue.bankId!==null||queue.used)?null:pieceFor(seed,queue.nextId);
  $('next-name').textContent=upcoming?SHAPES[upcoming.shapeId].name:'Final piece';shapeIcon(upcoming,$('next-preview'));
- $('round-prompt').textContent='POSITION THE PIECE';$('control-hint').textContent='Position and rotate the piece. Release or press Drop.';$('visual-hint').textContent='Drag to move. Release to drop. Scroll or twist to rotate.';updateAngle();updateHud();setEnabled();
+ $('round-prompt').textContent='POSITION THE PIECE';$('control-hint').textContent='Position and rotate the piece. Release or press Drop.';$('visual-hint').textContent='Drag to move; release to drop. Scroll or twist in 45° steps.';updateAngle();updateHud();setEnabled();
 }
 function startMode(m,options={}){
- mode=m;practice=!!options.practice;seed=m==='daily'?officialSeed:freshSeed();index=0;lives=3;best=0;busy=false;done=false;current=null;pending=null;bannerUntil=0;$('stack-banner').hidden=true;resetView=true;
+ const priorSeed=seed;mode=m;practice=!!options.practice;seed=m==='daily'?officialSeed:freshSeed();if(m==='unlimited'&&seed===priorSeed)seed=(seed+1)>>>0;index=0;lives=3;best=0;queue=new StackQueue();x=0;angle=0;busy=false;done=false;current=null;pending=null;bannerUntil=0;$('stack-banner').hidden=true;resetView=true;
  tower.reset();const data=m==='daily'&&!practice?readStore(dailyKey):null;
- if(valid(data)){index=data.index;lives=data.lives;best=data.best;tower.reset(data.snapshot)}
+ if(valid(data)){index=data.index;lives=data.lives;best=data.best;tower.reset(data.snapshot.map(p=>({...p,angle:normalizeAngle(p.angle)})));queue=new StackQueue(index,data.queue);x=Number.isFinite(data.heldX)?Math.max(-4.8,Math.min(4.8,data.heldX)):0;angle=snapAngle(data.heldAngle)}
  for(const k of ['daily','unlimited'])$(k+'-mode').setAttribute('aria-pressed',String(k===m));
  try{let url=new URL(location.href);url.searchParams.set('mode',m);history.replaceState(null,'',url)}catch{}
- $('daily-note').textContent=m==='daily'?(practice?'Practice: the original daily score stays unchanged.':'Daily · '+date+' (UTC) · 20 pieces and three falls.'):'Unlimited · Endless fresh pieces · Three falls per run.';
- $('summary').hidden=true;grid.hidden=false;preparePiece()
+ $('daily-note').textContent=m==='daily'?(practice?'Practice: the original daily score stays unchanged.':'Daily · '+date+' (UTC) · 20 drop attempts · Bank once per turn · Three falls.'):'Unlimited · Fresh sequence every start · Bank once per turn · Three falls per run.';
+ $('summary').hidden=true;grid.hidden=false;preparePiece(true)
 }
-function moveTo(v){if(!busy&&!done){x=Math.max(-4.8,Math.min(4.8,v))}}
-function rotateBy(v){if(!busy&&!done){angle=(angle+v+Math.PI*4)%(Math.PI*2);updateAngle()}}
+function moveTo(v){if(!busy&&!done){x=Math.max(-4.8,Math.min(4.8,v));if(mode==='daily'&&!practice)persist()}}
+function rotateBy(v){if(!busy&&!done&&v){angle=snapAngle(angle+Math.round(v/ROTATION_STEP)*ROTATION_STEP);updateAngle();if(mode==='daily'&&!practice)persist()}}
+function bankPiece(){if(busy||done||!current||queue.used)return;const wasEmpty=queue.bankId===null;if(!queue.hold())return;preparePiece();persist();showBanner(wasEmpty?'PIECE BANKED · READY FOR NEXT':'SWAPPED WITH BANK',false)}
 function drop(){
  if(busy||done||!current)return;checkpoint=tower.snapshot();busy=true;acc=0;pending=null;$('round-prompt').textContent='HOLD STEADY…';$('control-hint').textContent='Wait for the physics to settle.';$('visual-hint').textContent='Watch the tower balance.';$('stack-banner').hidden=true;tower.drop(current,x,angle);setEnabled();
 }
@@ -57,7 +61,7 @@ function resolve(result){
  }else{
   let old=best;best=Math.max(best,result.height);showBanner(best>old?'NEW HEIGHT · '+best+' cm':'STABLE · '+result.height+' cm');
  }
- index++;persist();pending=null;busy=false;preparePiece();
+ index++;queue.advance();x=0;angle=0;pending=null;busy=false;preparePiece();persist();
 }
 function finish(){
  done=true;busy=false;current=null;updateHud();setEnabled();grid.hidden=true;const summary=$('summary');summary.hidden=false;summary.replaceChildren();
@@ -70,12 +74,12 @@ function finish(){
  const daily=document.createElement('button');daily.className='secondary';daily.textContent='Replay daily (practice)';daily.addEventListener('click',()=>startMode('daily',{practice:true}));
  const home=document.createElement('a');home.href='../../';home.className='secondary';home.textContent='All games';buttons.append(again,daily,home);summary.append(heading,score,note,detail,buttons);
 }
-$('move-left').addEventListener('click',()=>moveTo(x-.20));$('move-right').addEventListener('click',()=>moveTo(x+.20));$('turn-left').addEventListener('click',()=>rotateBy(Math.PI/12));$('turn-right').addEventListener('click',()=>rotateBy(-Math.PI/12));$('quarter').addEventListener('click',()=>rotateBy(-Math.PI/2));$('center-piece').addEventListener('click',()=>moveTo(0));$('drop').addEventListener('click',drop);
+$('move-left').addEventListener('click',()=>moveTo(x-.20));$('move-right').addEventListener('click',()=>moveTo(x+.20));$('turn-left').addEventListener('click',()=>rotateBy(ROTATION_STEP));$('turn-right').addEventListener('click',()=>rotateBy(-ROTATION_STEP));$('bank-piece').addEventListener('click',bankPiece);$('center-piece').addEventListener('click',()=>moveTo(0));$('drop').addEventListener('click',drop);
 $('restart').addEventListener('click',()=>{if(!busy){if(mode==='daily'&&!practice){startMode('daily',{practice:true})}else startMode(mode,{practice})}});
-$('daily-mode').addEventListener('click',()=>{if(mode!=='daily'||practice)startMode('daily')});$('unlimited-mode').addEventListener('click',()=>{if(mode!=='unlimited')startMode('unlimited')});
+$('daily-mode').addEventListener('click',()=>{if(mode!=='daily'||practice)startMode('daily')});$('unlimited-mode').addEventListener('click',()=>startMode('unlimited'));
 document.addEventListener('keydown',e=>{
  if($('help').open||e.altKey||e.ctrlKey||e.metaKey||done||busy)return;
- switch(e.key.toLowerCase()){case 'arrowleft':e.preventDefault();moveTo(x-.18);break;case 'arrowright':e.preventDefault();moveTo(x+.18);break;case 'q':e.preventDefault();rotateBy(Math.PI/12);break;case 'e':e.preventDefault();rotateBy(-Math.PI/12);break;case 'r':e.preventDefault();rotateBy(-Math.PI/2);break;case ' ':case 'enter':if(e.target?.closest('button,a')&&e.target!==$('drop')&&e.key==='Enter')return;e.preventDefault();if(!e.repeat)drop();break;}
+ switch(e.key.toLowerCase()){case 'arrowleft':e.preventDefault();moveTo(x-.18);break;case 'arrowright':e.preventDefault();moveTo(x+.18);break;case 'q':e.preventDefault();rotateBy(ROTATION_STEP);break;case 'e':case 'r':e.preventDefault();rotateBy(-ROTATION_STEP);break;case 'h':e.preventDefault();if(!e.repeat)bankPiece();break;case ' ':case 'enter':if(e.target?.closest('button,a')&&e.target!==$('drop'))return;e.preventDefault();if(!e.repeat)drop();break;}
 });
 $('help-button').addEventListener('click',()=>$('help').showModal());$('close-help').addEventListener('click',()=>$('help').close());
 function syncFull(){$('fullscreen').textContent=document.documentElement.classList.contains('game-focus')?'⛶ Exit full screen':'⛶ Full screen'}

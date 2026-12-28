@@ -24,3 +24,26 @@
  .game-focus .stack-controls .stack-button-row button{min-height:46px}.game-focus .stack-controls .stack-drop{min-height:52px}
  .stack-grid{gap:8px}.stack-height{top:7px;left:7px;padding:4px 7px}.stack-height span{font-size:.58rem}
 }
+/* Hold bank and strict snap-turn controls. Both bank and upcoming pieces are always visible. */
+.rotation-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack-action-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;margin:12px 0 10px}
+.stack-action-row .stack-drop{margin:0;min-height:65px;width:100%;font-size:1.16rem}
+.stack-action-row .stack-bank{min-height:65px;width:100%;font-size:.92rem;line-height:1.15;padding:9px 7px;color:#e2d4ff;border:1px solid #9471e5;background:linear-gradient(135deg,#38275e,#20274b);font-weight:850}
+.stack-action-row .stack-bank:hover:not(:disabled){background:#493378;border-color:#c3aaff}
+.stack-action-row .stack-bank:disabled{opacity:.6;color:#c2b6d6}
+.stack-queue-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;border-top:1px solid #40517b;padding-top:10px}
+.stack-queue-row .queue-card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;min-width:0;text-align:center;background:#151e3d;border:1px solid #42557e;border-radius:10px;padding:7px}
+.stack-queue-row .queue-card>div:first-child{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.stack-queue-row .queue-card .overline{font-size:.68rem;letter-spacing:.08em;white-space:nowrap}
+.stack-queue-row .queue-card strong{display:block;font-size:1rem;line-height:1.05}
+.stack-queue-row .queue-card .next-preview{width:100%;height:48px;max-width:132px;border:0;background:transparent}
+.stack-queue-row .queue-card .next-preview svg{width:min(100%,98px);height:48px}
+.stack-queue-row .bank-card{border-color:#805abf;background:#211b42}
+.bank-card .overline{color:#c6a5ff}
+.bank-card .bank-preview:empty::after{content:"—";color:#8969b7;font-size:1.55rem}
+.bank-card #bank-state{font-size:.66rem;line-height:1.22;color:#c5b6db;min-height:1.65em}
+.stack-controls .piece-preview{height:86px}.stack-controls .piece-preview svg{height:75px}
+.game-focus .stack-controls .piece-preview{height:76px}.game-focus .stack-controls .stack-action-row .stack-drop,.game-focus .stack-controls .stack-bank{min-height:63px}
+.game-focus .stack-controls .stack-button-row button{min-height:54px}
+@media(min-width:701px) and (max-height:800px){.stack-controls .stack-tip{display:none}.stack-controls .piece-preview,.game-focus .stack-controls .piece-preview{height:60px}.stack-controls .piece-preview svg{height:55px}.stack-controls .stack-button-row button,.game-focus .stack-controls .stack-button-row button{min-height:47px}.stack-action-row{margin:8px 0}.stack-action-row .stack-drop,.stack-action-row .stack-bank,.game-focus .stack-controls .stack-action-row .stack-drop,.game-focus .stack-controls .stack-bank{min-height:54px}.stack-queue-row{padding-top:6px}.stack-queue-row .queue-card{padding:5px}}
+@media(max-width:700px){.stack-action-row{gap:7px;margin:7px 0 7px}.stack-action-row .stack-drop,.stack-action-row .stack-bank,.game-focus .stack-controls .stack-action-row .stack-drop,.game-focus .stack-controls .stack-bank{min-height:52px;font-size:.91rem}.stack-queue-row{gap:6px;padding-top:5px}.stack-queue-row .queue-card{padding:5px;gap:3px}.stack-queue-row .queue-card .overline{font-size:.6rem}.stack-queue-row .queue-card strong{font-size:.88rem}.stack-queue-row .queue-card .next-preview{height:36px}.stack-queue-row .queue-card .next-preview svg{height:35px}.bank-card #bank-state{min-height:0;font-size:.59rem}.game-focus .stack-controls .piece-preview{display:none}.game-focus .stack-controls .stack-button-row button{min-height:46px}}

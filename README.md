@@ -4,13 +4,17 @@ Open-source experiments. VANTAGE v6 explores five venues through Three.js, with 
 
 **Unofficial educational demo.** Models and seat maps are approximate. No affiliation with venues, brands or airlines. All events and fares are fictional. No real bookings, payments, analytics or personal data collection by this app. The hosting provider may log requests.
 
+## Daily Arcade
+
+Nine browser-based visual challenges for teacher-led classrooms, with no ads or accounts: Count It, Stack It, Catch It, Roll It, Explode It, Unfold It, Unpack It, Tile It and Board It. Daily challenges and unlimited sessions use local game assets and browser-local saved scores. Open [Daily Arcade](https://ky13b.github.io/daily-arcade/) or [school IT information](https://ky13b.github.io/daily-arcade/schools/). Three.js and cannon-es licenses are retained in `docs/daily-arcade/vendor/`.
+
 ## Run locally
 
 No build or package installation required. The docs directory is both editable source and static output.
 
     python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
-Open http://127.0.0.1:8000/ and launch VANTAGE. Use HTTP for ES modules. Test subpaths by serving the repository root instead and opening /docs/.
+Open http://127.0.0.1:8000/ and launch VANTAGE or Daily Arcade. Use HTTP for ES modules. Test subpaths by serving the repository root instead and opening /docs/.
 
 ## Deploy
 

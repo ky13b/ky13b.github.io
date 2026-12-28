@@ -1,0 +1,28 @@
+.explode-shell .game-heading h1{font-size:clamp(2.15rem,5vw,4.65rem)}
+.explode-stage{isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#16365c 0%,#0a1832 47%,#080e20 100%);touch-action:none;cursor:grab;min-height:290px;}
+.explode-stage:active{cursor:grabbing}
+.explode-stage::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;background-image:linear-gradient(#36617c4a 1px,transparent 1px),linear-gradient(90deg,#36617c4a 1px,transparent 1px);background-size:30px 30px;mask-image:radial-gradient(ellipse at center,#000,transparent 85%)}
+.explode-stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.machine-caption,.machine-count{position:absolute;z-index:2;pointer-events:none;left:12px;right:12px;display:flex;flex-direction:column;gap:3px;text-shadow:0 2px 4px #000}
+.machine-caption{top:10px;align-items:flex-start}
+.machine-caption strong{font-size:clamp(1.05rem,2vw,1.45rem);color:#c9fcff;letter-spacing:.05em;text-transform:uppercase}
+.machine-caption span{font-size:.92rem;max-width:76%;color:#abc0d0}
+.machine-count{bottom:12px;align-items:center;justify-content:center;min-height:42px;flex-direction:row;gap:12px}
+.machine-count[hidden],.explode-shell #replay[hidden]{display:none!important}
+.machine-count b{font-size:1.65rem;color:#adfa46;background:#112423e8;border:1px solid #adfa46;padding:.15rem .65rem;border-radius:.5rem;font-variant-numeric:tabular-nums;box-shadow:0 0 20px #80ff5e40}
+.machine-count span{padding:.45rem .75rem;border-radius:.35rem;background:#081021eb;color:#defdce;font-weight:700}
+.explode-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.explode-controls .small-button{min-height:42px;white-space:nowrap;font-size:.93rem}
+.explode-shell .arena-bottom>span{min-width:8rem;font-size:.9rem}
+.explode-shell .arena-bottom{flex-wrap:wrap}
+@media(max-width:600px){.explode-stage{height:clamp(290px,44dvh,390px)}.machine-caption span{font-size:.8rem;max-width:96%}.explode-controls{justify-content:center;flex:1 1 100%}.explode-shell .arena-bottom>span{flex-basis:100%;text-align:center}.machine-count{gap:5px;bottom:5px}.machine-count span{font-size:.85rem}.machine-count b{font-size:1.2rem}}
+.explode-stage .active-component{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;border:2px solid #b5ff47;border-radius:4px;box-shadow:0 0 14px #a1fa4d99,inset 0 0 12px #a1fa4d55;color:#e1ffb1;font-size:clamp(.7rem,1.2vw,.95rem);font-weight:800;padding:2px;line-height:1;background:#b5ff4710;text-shadow:0 1px 3px #000}
+.explode-shell .machine-count{position:relative;left:auto;right:auto;bottom:auto;margin-top:7px;min-height:34px;justify-content:center}
+.explode-shell .machine-count span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explode-shell .machine-count b{min-width:2.1em;text-align:center}
+.explode-stage.can-inspect{cursor:crosshair}
+.explode-stage.can-inspect:focus-visible{outline:3px solid #b5ff47;outline-offset:2px}
+.explode-stage .component-tooltip{position:absolute;z-index:4;pointer-events:none;max-width:calc(100% - 8px);padding:5px 9px;border:1px solid #adfa46;border-radius:6px;background:#081821f2;color:#e5ffc3;font-size:clamp(.85rem,1.2vw,1.05rem);font-weight:800;box-shadow:0 3px 18px #000b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.explode-shell .inspect-arrow{flex:none;min-width:44px;min-height:44px;padding:6px 10px;font-size:1.05rem;color:#b5ff47}
+.explode-shell .machine-count span{white-space:normal;text-align:center;flex:1}
+.explode-shell .machine-count b{font-size:clamp(1.05rem,1.9vw,1.65rem);white-space:nowrap}

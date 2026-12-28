@@ -1,5 +1,6 @@
 import * as C from './vendor/cannon-es.js';
 import {hash,rng,PALETTE} from './core.js?v=3';
+import {normalizeAngle,snapAngle} from './stack-queue.js';
 export const UNIT=.85,PLATE=3.65;
 export const SHAPES=[
  {name:'Foundation',rects:[[-1.5,-.4,3,.8]]},
@@ -48,19 +49,19 @@ function createBody(piece,x,y,angle){
  else b.addShape(wedge(shape.poly));
  b.linearFactor.set(1,1,0);b.angularFactor.set(0,0,1);b.quaternion.setFromAxisAngle(V(0,0,1),angle);return b;
 }
-export function bodyAngle(body){const q=body.quaternion;return 2*Math.atan2(q.z,q.w)}
+export function bodyAngle(body){const q=body.quaternion;return normalizeAngle(2*Math.atan2(q.z,q.w))}
 export class Tower{
  constructor(snapshot=[]){this.reset(snapshot)}
  reset(snapshot=[]){
   const w=new C.World({gravity:V(0,-12,0),allowSleep:true});w.solver.iterations=24;w.solver.tolerance=.001;w.broadphase=new C.SAPBroadphase(w);w.defaultContactMaterial.friction=.65;w.defaultContactMaterial.restitution=.035;w.defaultContactMaterial.contactEquationStiffness=1e7;w.defaultContactMaterial.contactEquationRelaxation=5;
   const plate=new C.Body({mass:0,position:V(0,-.16),shape:new C.Box(V(PLATE/2,.16,.9))});w.addBody(plate);this.world=w;this.items=[];this.elapsed=0;this.quiet=0;this.settling=false;this.result=null;
-  for(const p of snapshot){const b=createBody(p,p.x,p.y,p.angle);w.addBody(b);b.sleep();this.items.push({...p,body:b})}
+  for(const p of snapshot){const b=createBody(p,p.x,p.y,normalizeAngle(p.angle));w.addBody(b);b.sleep();this.items.push({...p,body:b})}
  }
  get height(){return Math.max(0,...this.items.map(i=>i.body.position.y+bounds(SHAPES[i.shapeId],bodyAngle(i.body)).top))}
  get top(){return this.height}
  snapshot(){return this.items.map(i=>({shapeId:i.shapeId,color:i.color,x:i.body.position.x,y:i.body.position.y,angle:bodyAngle(i.body)}))}
  drop(piece,x,angle){
-  if(this.settling)return false;const bnd=bounds(SHAPES[piece.shapeId],angle),height=this.height;
+  if(this.settling)return false;angle=snapAngle(angle);const bnd=bounds(SHAPES[piece.shapeId],angle),height=this.height;
   this.before=this.snapshot();const y=height+.92-bnd.bottom;
   const b=createBody(piece,x,y,angle);for(const i of this.items)i.body.wakeUp();this.world.addBody(b);this.items.push({...piece,body:b});
   this.settling=true;this.elapsed=0;this.quiet=0;this.result=null;return true;
