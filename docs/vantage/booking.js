@@ -38,7 +38,7 @@ function portal(){
  preview=stage==='browse'
  ui.className='portal';canvas.hidden=true
  ui.innerHTML=`<header><strong>VANTAGE</strong>${btn(preview?'← Events':'View from my seat',preview?'start':'browse')}</header>
- <section class="intro"><p><a style="color:#edc795" href="../">← Tech Lab</a> · Unofficial educational demo. Approximate models, fictional events and fares. No affiliation with venues, brands or airlines. No real bookings, payments or personal data collection by this app.</p><small>${preview?'Free exploration':'The Vantage collection &nbsp; / &nbsp; 01 — 05'}</small>
+ <section class="intro"><p><a style="color:#edc795" href="../">← Portfolio</a> · Simulated bookings</p><small>${preview?'Free exploration':'The Vantage collection &nbsp; / &nbsp; 01 — 05'}</small>
  <h1>${preview?'View from my seat':'Experience it <em>before you book.</em>'}</h1>
  <p>${preview?'Choose a venue and inspect any seat, including occupied ones.':'Select an event to step inside the venue and find your view.'}</p></section>
  <div class="cards">${venues.map((a,n)=>`<button class="card" data-a="open${n}"><img src="art${n}.svg" alt=""><div><small>0${n+1} &nbsp; / &nbsp; ${a.type}</small><h2>${preview?a.name:a.events[0][0]}</h2><p>${preview?'Explore all seats':a.name}</p><span>${preview?'View seats':'From £'+a.low} &nbsp; ↗</span></div></button>`).join('')}</div>
