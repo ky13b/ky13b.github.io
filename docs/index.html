@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyle Boswell | Tech Lab</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f4ef;color:#181b20;margin:auto;padding:0 6vw 36px;max-width:1440px;font:16px/1.55 Arial,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid #bbbcb9}
+small,footer{font:600 12px monospace;letter-spacing:.1em;text-transform:uppercase}
+header b:before{content:'✳';background:#254fff;color:white;border-radius:50%;padding:5px 8px;margin-right:10px}
+h1,h2{letter-spacing:-.075em;line-height:1;margin:.3em 0}
+h1{font-size:clamp(70px,10vw,148px)}
+span{color:#254fff}
+article{display:grid;grid-template-columns:1fr 1fr;background:#15171e;color:white;border-radius:24px;overflow:hidden}
+section{padding:clamp(24px,4vw,64px);align-self:center}
+section small{color:#efd19b}
+h2{font-size:clamp(40px,5vw,78px);letter-spacing:-.04em}
+p{max-width:44ch;color:#c6c9d1}
+a{display:inline-block;border-radius:32px;padding:15px 24px;background:#e1fc86;color:#171b13;font-weight:bold;text-decoration:none;margin-top:16px}
+a:hover,a:focus-visible{background:white}
+figure{margin:0;display:flex;gap:4px;overflow:hidden;background:#101117}
+img{width:calc(20% - 3.2px);object-fit:cover;min-height:100%;transition:filter .35s}
+img:hover{filter:brightness(1.25)}
+aside{margin:24px 0 36px;font-size:14px;color:#454950;max-width:95ch}
+footer{border-top:1px solid #bbbcb9;border-bottom:none}
+@media(max-width:780px){article{grid-template-columns:1fr}figure{grid-row:1;height:44vw}header small{font-size:10px}}
+</style>
+<header><b>Kyle Boswell</b><small>Project index / 01</small></header>
+<main>
+<h1>Tech Lab<span>.</span></h1>
+<article>
+<section>
+<small>001 &nbsp; / &nbsp; Interactive 3D</small>
+<h2>VANTAGE</h2>
+<p>What can you see from the back row? Explore a cinema, a football stadium, a tennis court, a double-deck jet and a theatre. Pick a seat to see the view or try a simulated booking.</p>
+<a href="./vantage/">Launch VANTAGE &nbsp; ↗</a>
+</section>
+<figure aria-label="Five venue illustrations">
+<img alt="Cinema" src="./vantage/art0.svg"><img alt="Football" src="./vantage/art1.svg"><img alt="Tennis" src="./vantage/art2.svg"><img alt="Aircraft" src="./vantage/art3.svg"><img alt="Theatre" src="./vantage/art4.svg">
+</figure>
+</article>
+<aside><b>Unofficial educational demo.</b> Venue models are approximate. Events, flights and prices are fictional. There is no affiliation with real venues, brands or airlines. The app takes no real bookings or payments and collects no personal data.</aside>
+</main>
+<footer>Kyle Boswell <span>Open source / Three.js</span></footer>
+</html>
